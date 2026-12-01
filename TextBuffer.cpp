@@ -60,25 +60,47 @@ bool TextBuffer::remove(){
     
 }
 
-/*void TextBuffer::move_to_row_start(){
-    assert(false);
-}*/
+void TextBuffer::move_to_row_start(){
+    while(column > 0){
+        backward();
+    }
+}
 
-/*void TextBuffer::move_to_row_end(){
-    assert(false);
-}*/
+void TextBuffer::move_to_row_end(){
+    while(!is_at_end() && *cursor != '\n'){
+        forward();
+    }
+}
 
-/*void TextBuffer::move_to_column(int new_column){
-    assert(false);
-}*/
+void TextBuffer::move_to_column(int new_column){
+    move_to_row_start();
+    while (column < new_column && !is_at_end() && *cursor != '\n'){
+        forward();
+    }
+}
 
-/*bool TextBuffer::up(){
-    assert(false);
-}*/
+bool TextBuffer::up(){
+    if(row == 1){
+        return false;
+    }
+    int saved = column;
+    move_to_row_start();
+    backward();
+    move_to_column(saved);
+    return true;
+}
 
-/*bool TextBuffer::down(){
-    assert(false);
-}*/
+bool TextBuffer::down(){
+    int saved = column;
+    move_to_row_end();
+    if(is_at_end()){
+        move_to_column(saved);
+        return false;
+    }
+    forward();
+    move_to_column(saved);
+    return true;
+}
 
 bool TextBuffer::is_at_end() const{
     return cursor == data.end();
