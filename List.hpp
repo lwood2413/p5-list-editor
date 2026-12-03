@@ -44,32 +44,40 @@ public:
 
   //EFFECTS:  inserts datum into the front of the list
   void push_front(const T &datum){
+    //Create and initialize new node
     Node *p = new Node;
     p->datum = datum;
     p->next = first;
     p->prev = nullptr;
+    //in empty list, first, last, p will be the same
     if(empty()){
       first = last = p;
     }
+    //otherwise inserts new node in front of current first
     else{
       first->prev = p;
     }
+    //Sets first to newly inserted node
     first = p;
     elts++;
   }
 
   //EFFECTS:  inserts datum into the back of the list
   void push_back(const T &datum){
+    //Create and initialize new node
     Node *p = new Node;
     p->datum = datum;
     p->next = nullptr;
     p->prev = last;
+    //If list is empty, first = the new datum
     if(empty()){
       first = p;
     }
+    //Otherwise inserts after current last
     else{
       last->next = p;
     }
+    //sets last to the newly inserted node
     last = p;
     elts++;
   }
@@ -79,9 +87,11 @@ public:
   //EFFECTS:  removes the item at the front of the list
   void pop_front(){
     assert(!empty());
+    //Create temp node
     Node *p = first;
     first = first->next;
     delete p;
+    //removing first node will make first->prev point at nullptr
     if(!empty()){
       first->prev = nullptr;
     }
@@ -96,9 +106,11 @@ public:
   //EFFECTS:  removes the item at the back of the list
   void pop_back(){
     assert(!empty());
+    //Create temp node
     Node *p = last;
     last = last->prev;
     delete p;
+    //Removing last node requires last->next points to nullptr
     if(last != nullptr){
       last->next = nullptr;
     }
@@ -116,17 +128,20 @@ public:
     }
   }
 
-
+//Default constructor
   List() : first(nullptr), last(nullptr), elts(0) {}
 
+  //Destructor
   ~List(){
     clear();
   }
 
+  //Copy constructor
   List(const List<T> &other): first(nullptr), last(nullptr), elts(0){
     copy_all(other);
   }
 
+  //Assignment operator
   List &operator=(const List &rhs){
     if(this == &rhs){
       return *this;
@@ -157,6 +172,7 @@ private:
   //REQUIRES: list is empty
   //EFFECTS:  copies all nodes from other to this
   void copy_all(const List<T> &other){
+    //Iterates through list, copying each node to new list
     for(Node *curr = other.first; curr != nullptr; curr = curr->next){
       push_back(curr->datum);
     }
@@ -174,6 +190,7 @@ public:
     // Add a default constructor here. The default constructor must set both
     // pointer members to null pointers.
 
+    //Default constructor
     Iterator(): list_ptr(nullptr), node_ptr(nullptr){}
 
 
@@ -221,8 +238,10 @@ public:
     //           and returns a reference to this Iterator
     Iterator& operator--() { // prefix -- (e.g. --it)
       assert(list_ptr);
+      //Can not decrement before begin
       assert(*this != list_ptr->begin());
       if (node_ptr) {
+        //Points node_ptr to previous node
         node_ptr = node_ptr->prev;
       } else { // decrementing an end Iterator moves it to the last element
         node_ptr = list_ptr->last;
@@ -247,27 +266,34 @@ public:
     // NOTE: T must be a class type to use the syntax it->. If T has a
     //       member variable f, then it->f accesses f on the
     //       underlying T element.
+
+    //
+    //Arrow operator
     T* operator->() const {
       return &operator*();
     }
 
+    //Dereference operator
     T& operator*() const{
       assert(node_ptr);
       return node_ptr->datum;
     }
 
+    //Increment operator prefix
     Iterator& operator++() {
        assert(node_ptr);
        node_ptr = node_ptr->next;
        return *this;
     }
 
+    //Increment operator postfix
     Iterator operator++(int) {
       Iterator copy = *this;
       operator++();
       return copy;
     }
 
+    //Equality operator
     bool operator==(Iterator rhs) const{
       if(list_ptr == rhs.list_ptr &&
       node_ptr == rhs.node_ptr){
@@ -276,6 +302,7 @@ public:
       return false;
     }
 
+    //Inequality operator
     bool operator!=(Iterator rhs) const{
       if(!(list_ptr == rhs.list_ptr &&
       node_ptr == rhs.node_ptr)){
